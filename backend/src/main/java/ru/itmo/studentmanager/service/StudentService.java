@@ -2,15 +2,19 @@ package ru.itmo.studentmanager.service;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.itmo.studentmanager.dto.StudentRequestDto;
 import ru.itmo.studentmanager.dto.StudentResponseDto;
 import ru.itmo.studentmanager.dto.StudentUpdateDto;
 import ru.itmo.studentmanager.exception.DuplicateResourceException;
+import ru.itmo.studentmanager.exception.PreconditionFailedException;
 import ru.itmo.studentmanager.exception.ResourceNotFoundException;
 import ru.itmo.studentmanager.model.Student;
 import ru.itmo.studentmanager.repository.StudentRepository;
+import ru.itmo.studentmanager.util.StudentHashUtil;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -60,7 +64,23 @@ public class StudentService {
         }
     }
 
+    @Transactional
     public StudentResponseDto updateStudent(String isuId, StudentUpdateDto dto) {
+        return updateStudent(isuId, dto, null);
+    }
+
+    @Transactional
+    public StudentResponseDto updateStudent(String isuId, StudentUpdateDto dto, String expectedRowHash) {
+        if (expectedRowHash != null && !expectedRowHash.isBlank()) {
+            String normalizedExpected = expectedRowHash.replace("\"", "").trim().toLowerCase(Locale.ROOT);
+            Student locked = repo.findByIsuForUpdate(isuId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
+            String actualHash = StudentHashUtil.computeRowHash(locked);
+            if (!actualHash.equals(normalizedExpected)) {
+                throw new PreconditionFailedException("Student record was modified concurrently (rowHash mismatch)");
+            }
+        }
+
         Student student = new Student(
                 isuId,
                 dto.fullName(),
