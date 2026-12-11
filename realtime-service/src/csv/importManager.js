@@ -26,7 +26,19 @@ export class ImportError extends Error {
     this.jobId = options.jobId ?? null;
   }
 }
-
+function closeWriteStream(ws) {
+  if (!ws || ws.closed) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      ws.off('close', done);
+      ws.off('error', done);
+      resolve();
+    };
+    ws.once('close', done);
+    ws.once('error', done);
+    ws.destroy();
+  });
+}
 /**
  * Manages background CSV import jobs, chunked uploads, worker_threads isolation,
  * RBAC/ownership, atomic persistence, and graceful recovery.
@@ -183,13 +195,24 @@ export class ImportManager extends EventEmitter {
 
     if (buf.length > 0) {
       await new Promise((resolve, reject) => {
+        let writeFlushed = false;
+        let drained = false;
+        const finish = () => {
+          if (writeFlushed && drained) resolve();
+        };
         const ok = rt.writeStream.write(buf, (err) => {
-          if (err) reject(err);
+          if (err) return reject(err);
+          writeFlushed = true;
+          finish();
         });
         if (ok) {
-          resolve();
+          drained = true;
+          finish();
         } else {
-          rt.writeStream.once('drain', resolve);
+          rt.writeStream.once('drain', () => {
+            drained = true;
+            finish();
+          });
         }
       });
       rt.receivedBytes += buf.length;
@@ -224,8 +247,9 @@ export class ImportManager extends EventEmitter {
   async _failUpload(job, code, message) {
     const rt = this.runtimes.get(job.jobId);
     if (rt?.writeStream) {
-      rt.writeStream.destroy();
+      const ws = rt.writeStream;
       rt.writeStream = null;
+      await closeWriteStream(ws);
     }
     job.state = 'failed';
     job.error = { code, message };
@@ -498,12 +522,14 @@ export class ImportManager extends EventEmitter {
 
     if (job.state === 'uploading') {
       if (rt?.writeStream) {
-        rt.writeStream.destroy();
+        const ws = rt.writeStream;
         rt.writeStream = null;
+        await closeWriteStream(ws);
       }
       job.state = 'aborted';
       job.updatedAt = new Date().toISOString();
       await this.store.save(job);
+      await this._cleanupRuntime(jobId);
 
       this._emitJobEvent(job, {
         type: 'import.done',
@@ -516,7 +542,6 @@ export class ImportManager extends EventEmitter {
         }
       });
 
-      await this._cleanupRuntime(jobId);
       return { jobId, state: 'aborted' };
     }
 
@@ -569,8 +594,9 @@ export class ImportManager extends EventEmitter {
     }
 
     if (rt.writeStream) {
-      rt.writeStream.destroy();
+      const ws = rt.writeStream;
       rt.writeStream = null;
+      await closeWriteStream(ws);
     }
 
     await this.store.removeTempFile(rt.filePath);
