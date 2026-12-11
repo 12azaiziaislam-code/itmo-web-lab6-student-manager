@@ -118,6 +118,11 @@ public class StudentJooqRepository implements StudentRepository {
             conditions.add(field("isu_id", String.class).containsIgnoreCase(isuId));
         }
 
+        String afterIsuId = param(filters, "afterIsuId");
+        if (afterIsuId != null) {
+            conditions.add(field("isu_id", String.class).gt(afterIsuId));
+        }
+
         Integer dormitory = parseInt(param(filters, "dormitoryNumber", "dormitory"));
         if (dormitory != null) {
             conditions.add(field("dormitory_number", Integer.class).eq(dormitory));
@@ -199,6 +204,15 @@ public class StudentJooqRepository implements StudentRepository {
     }
 
     @Override
+    public Optional<Student> findByIsuForUpdate(String isuId) {
+        return dsl.select()
+                .from(table("students"))
+                .where(field("isu_id").eq(isuId))
+                .forUpdate()
+                .fetchOptional(this::mapRecord);
+    }
+
+    @Override
     public boolean existsByIsu(String isuId) {
         return dsl.fetchExists(
                 dsl.selectOne().from(table("students")).where(field("isu_id").eq(isuId))
@@ -260,4 +274,4 @@ public class StudentJooqRepository implements StudentRepository {
                 .execute();
         return deleted > 0;
     }
-}
+} 

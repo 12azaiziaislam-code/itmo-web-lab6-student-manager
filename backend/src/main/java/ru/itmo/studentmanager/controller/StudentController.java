@@ -1,6 +1,8 @@
 package ru.itmo.studentmanager.controller;
 
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,8 @@ import java.util.Map;
 @RequestMapping("/api/students")
 @CrossOrigin(origins = "*")
 public class StudentController {
+
+    private static final Logger log = LoggerFactory.getLogger(StudentController.class);
 
     private final StudentService service;
 
@@ -51,22 +55,50 @@ public class StudentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public StudentResponseDto createStudent(@Valid @RequestBody StudentRequestDto dto) {
+    public StudentResponseDto createStudent(
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId,
+            @Valid @RequestBody StudentRequestDto dto
+    ) {
+        if (correlationId != null && !correlationId.isBlank()) {
+            log.info("POST /api/students ({}) [correlationId={}]", dto.isuId(), correlationId);
+        }
         return service.createStudent(dto);
     }
 
     @PatchMapping("/{isuId}")
-    public StudentResponseDto patchStudent(@PathVariable String isuId, @Valid @RequestBody StudentUpdateDto dto) {
-        return service.updateStudent(isuId, dto);
+    public StudentResponseDto patchStudent(
+            @PathVariable String isuId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId,
+            @Valid @RequestBody StudentUpdateDto dto
+    ) {
+        if (correlationId != null && !correlationId.isBlank()) {
+            log.info("PATCH /api/students/{} [correlationId={}]", isuId, correlationId);
+        }
+        return service.updateStudent(isuId, dto, ifMatch);
     }
 
     @PutMapping("/{isuId}")
-    public StudentResponseDto putStudent(@PathVariable String isuId, @Valid @RequestBody StudentUpdateDto dto) {
-        return service.updateStudent(isuId, dto);
+    public StudentResponseDto putStudent(
+            @PathVariable String isuId,
+            @RequestHeader(value = "If-Match", required = false) String ifMatch,
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId,
+            @Valid @RequestBody StudentUpdateDto dto
+    ) {
+        if (correlationId != null && !correlationId.isBlank()) {
+            log.info("PUT /api/students/{} [correlationId={}]", isuId, correlationId);
+        }
+        return service.updateStudent(isuId, dto, ifMatch);
     }
 
     @DeleteMapping("/{isuId}")
-    public ResponseEntity<Void> deleteStudent(@PathVariable String isuId) {
+    public ResponseEntity<Void> deleteStudent(
+            @PathVariable String isuId,
+            @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId
+    ) {
+        if (correlationId != null && !correlationId.isBlank()) {
+            log.info("DELETE /api/students/{} [correlationId={}]", isuId, correlationId);
+        }
         service.deleteStudent(isuId);
         return ResponseEntity.noContent().build();
     }
