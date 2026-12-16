@@ -352,7 +352,7 @@ async function startImport() {
         errors: payload.errors || []
       };
       successMsg.value = 'CSV import completed';
-      clearNuxtData();
+      clearNuxtData((key) => key.startsWith('student-'));
       await refreshNuxtData('students-list');
     })
   );
@@ -415,6 +415,19 @@ async function startImport() {
     errorMsg.value = err?.message || 'Failed to upload CSV';
   }
 }
+
+watch(
+  () => realtime.status.value,
+  (newStatus) => {
+    if (busy.value && newStatus !== 'connected') {
+      exporting.value = false;
+      importing.value = false;
+      activeJobId = null;
+      clearListeners();
+      errorMsg.value = 'WebSocket connection lost. Please try again.';
+    }
+  }
+);
 
 onUnmounted(() => {
   clearListeners();

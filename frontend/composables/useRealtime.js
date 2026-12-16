@@ -67,9 +67,18 @@ function pushNotification(record) {
   }, 5000);
 }
 
-function scheduleStudentsRefresh(isuId) {
-  if (isuId) {
-    clearNuxtData(`student-${isuId}`);
+function scheduleStudentsRefresh(record) {
+  if (record?.isuId) {
+    const route = useRoute();
+    if (route.path === `/students/${record.isuId}`) {
+      if (record.action === 'UPDATED') {
+        refreshNuxtData(`student-${record.isuId}`);
+      } else if (record.action === 'DELETED') {
+        navigateTo('/');
+      }
+    } else {
+      clearNuxtData(`student-${record.isuId}`);
+    }
   }
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(() => {
@@ -242,7 +251,7 @@ export function useRealtime() {
         if (authStore.isAdmin) {
           pushNotification(msg.payload);
         }
-        scheduleStudentsRefresh(msg.payload.isuId);
+        scheduleStudentsRefresh(msg.payload);
       }
 
       emitMessage(msg.type, msg.payload);
