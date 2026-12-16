@@ -365,3 +365,145 @@ tr.clickable:hover {
 .text-center {
     text-align: center;
 }
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.ws-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ws-connected {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.ws-connecting {
+    background: #fefcbf;
+    color: #744210;
+}
+
+.ws-disconnected {
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+.live-notifications {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.live-toast {
+    background: #ebf8ff;
+    color: #2b6cb0;
+    border: 1px solid #90cdf4;
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.modal-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+}
+
+.tab-btn {
+    padding: 6px 14px;
+    border: 1px solid #cbd5e0;
+    border-radius: 4px;
+    background: #f7fafc;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.tab-btn.active {
+    background: #3182ce;
+    color: #fff;
+    border-color: #3182ce;
+}
+
+.csv-status {
+    font-size: 13px;
+    color: #4a5568;
+    margin: 8px 0;
+}
+
+.csv-progress {
+    margin: 12px 0;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #edf2f7;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #3182ce;
+    transition: width 0.2s ease;
+}
+
+.csv-report {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.csv-report p {
+    margin: 6px 0;
+}
+
+.report-section {
+    margin-top: 8px;
+}
+
+.report-list {
+    margin: 4px 0 0 18px;
+    padding: 0;
+    max-height: 130px;
+    overflow-y: auto;
+}
+
+.action-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.action-created {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.action-updated {
+    background: #bee3f8;
+    color: #2a4365;
+}
+
+.action-deleted {
+    background: #fed7d7;
+    color: #9b2c2c;
+}

@@ -18,9 +18,12 @@
       @reset="onReset"
     />
 
-    <div v-if="isAdmin" style="margin-bottom: 15px;">
-      <button type="button" class="btn btn-success" @click="openAddModal">
+    <div class="toolbar">
+      <button v-if="isAdmin" type="button" class="btn btn-success" @click="openAddModal">
         + Add New Student
+      </button>
+      <button type="button" class="btn btn-primary" @click="isCsvModalOpen = true">
+        {{ isAdmin ? 'CSV Import / Export' : 'Export CSV' }}
       </button>
     </div>
 
@@ -124,6 +127,12 @@
       :busy="isDeleting"
       @confirm="confirmDelete"
       @cancel="closeDeleteModal"
+    />
+
+    <CsvModal
+      :is-open="isCsvModalOpen"
+      :filters="studentStore.filters"
+      @close="isCsvModalOpen = false"
     />
   </div>
 </template>
@@ -240,6 +249,7 @@ function goToStudent(isuId) {
 
 const isStudentModalOpen = ref(false);
 const selectedStudent = ref(null);
+const isCsvModalOpen = ref(false);
 
 function openAddModal() {
   selectedStudent.value = null;
