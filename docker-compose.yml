@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: itmo_lab5_db
+    container_name: itmo_lab6_db
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-students}
       POSTGRES_USER: ${POSTGRES_USER:-students_user}
@@ -15,12 +15,12 @@ services:
       retries: 10
     restart: unless-stopped
     networks:
-      - lab5_net
+      - lab6_net
 
   backend:
     build:
       context: ./backend
-    container_name: itmo_lab5_backend
+    container_name: itmo_lab6_backend
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-students}
       DB_USERNAME: ${POSTGRES_USER:-students_user}
@@ -34,14 +34,31 @@ services:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - lab5_net
+      - lab6_net
+
+  realtime:
+    build:
+      context: ./realtime-service
+    container_name: itmo_lab6_realtime
+    volumes:
+      - realtime_data:/data
+    environment:
+      PORT: 4000
+      DATA_DIR: /data
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is not set. Copy .env.example to .env}
+      INTERNAL_SECRET: ${INTERNAL_SECRET:-8b4c9e2f1a7d3065c8e1f4a92b6d037e}
+      JAVA_API_URL: http://backend:8080/api
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8081,http://localhost:3000}
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - lab6_net
 
   frontend:
     build:
       context: ./frontend
-    container_name: itmo_lab5_frontend
-    ports:
-      - "${FRONTEND_PORT:-8081}:3000"
+    container_name: itmo_lab6_frontend
     environment:
       NITRO_HOST: 0.0.0.0
       NITRO_PORT: 3000
@@ -51,11 +68,27 @@ services:
       - backend
     restart: unless-stopped
     networks:
-      - lab5_net
+      - lab6_net
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: itmo_lab6_nginx
+    ports:
+      - "${FRONTEND_PORT:-8081}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+      - realtime
+    restart: unless-stopped
+    networks:
+      - lab6_net
 
 volumes:
   pgdata:
+  realtime_data:
 
 networks:
-  lab5_net:
+  lab6_net:
     driver: bridge

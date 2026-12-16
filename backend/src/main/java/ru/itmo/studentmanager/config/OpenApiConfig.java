@@ -18,7 +18,7 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("Student Management API")
                         .version("1.0")
-                        .description("ITMO Web Programming Lab 5"))
+                        .description("ITMO Web Programming Lab 6"))
                 .addSecurityItem(new SecurityRequirement().addList(securitySchemeName))
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName, new SecurityScheme()

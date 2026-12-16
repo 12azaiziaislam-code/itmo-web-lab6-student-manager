@@ -1,16 +1,13 @@
-# java
 target/
 *.class
 *.jar
 *.war
 
-# node
 node_modules/
 dist/
 *.local
 .vite/
 
-# ide
 .idea/
 .vscode/
 *.iml
@@ -18,20 +15,19 @@ dist/
 .project
 .classpath
 
-# env
 .env
 *.log
 
-# os
 .DS_Store
 Thumbs.db
 
 *.pdf
 
-# nuxt
 .nuxt/
 .output/
 .nitro/
 .cache/
 .data/
 
+all_project_files*.txt
+stage_*_bundle.txt
