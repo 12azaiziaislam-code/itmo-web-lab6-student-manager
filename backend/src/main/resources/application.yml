@@ -20,3 +20,7 @@ jwt:
   secret: ${JWT_SECRET}
   access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
   refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+
+realtime:
+  url: ${REALTIME_SERVICE_URL:http://realtime:4000}
+  internal-secret: ${INTERNAL_SECRET:8b4c9e2f1a7d3065c8e1f4a92b6d037e}
