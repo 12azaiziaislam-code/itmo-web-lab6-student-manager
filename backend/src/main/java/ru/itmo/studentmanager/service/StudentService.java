@@ -2,6 +2,8 @@ package ru.itmo.studentmanager.service;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import ru.itmo.studentmanager.dto.StudentRequestDto;
 import ru.itmo.studentmanager.dto.StudentResponseDto;
 import ru.itmo.studentmanager.dto.StudentUpdateDto;
@@ -39,7 +41,7 @@ public class StudentService {
                 .map(this::toResponseDto)
                 .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
     }
-
+    @Transactional
     public StudentResponseDto createStudent(StudentRequestDto dto) {
         if (repo.existsByIsu(dto.isuId())) {
             throw new DuplicateResourceException("Student with this ISU ID already exists");
@@ -89,7 +91,7 @@ public class StudentService {
         );
         return toResponseDto(updated);
     }
-
+    @Transactional
     public void deleteStudent(String isuId) {
         String fullName = repo.findByIsu(isuId)
                 .map(Student::fullName)
